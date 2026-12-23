@@ -129,6 +129,7 @@ package com.infomaniak.lib.richhtmleditor {
     method public void redo();
     method public void removeFormat();
     method public void requestFocusAndOpenKeyboard();
+    method public void setContentSecurityPolicy(String policy);
     method public void setFontSize(@IntRange(from=com.infomaniak.lib.richhtmleditor.JsBridge.FONT_MIN_SIZE, to=com.infomaniak.lib.richhtmleditor.JsBridge.FONT_MAX_SIZE) int fontSize);
     method public void setHtml(String html);
     method public void setTextBackgroundColor(@ColorInt int color);

@@ -85,6 +85,7 @@ class RichHtmlEditorWebView @JvmOverloads constructor(
     private var keepKeyboardOpenedOnConfigurationChanged: Boolean = false
 
     private val documentInitializer = DocumentInitializer()
+    private val contentSecurityPolicyInjector = ContentSecurityPolicyInjector()
 
     //region JsLifecycleAwareExecutor
     private val stateSubscriber = StateSubscriber(this)
@@ -170,6 +171,17 @@ class RichHtmlEditorWebView @JvmOverloads constructor(
      * @param html A string containing the HTML content to be set.
      */
     fun setHtml(html: String) = htmlSetter.executeWhenDomIsLoaded(html)
+
+    /**
+     * Restricts what the editor's document can load with a Content Security Policy, for example `"style-src 'unsafe-inline'"`
+     * to block every stylesheet loaded from a URL, even one `@import`ed by the HTML given to [setHtml].
+     *
+     * The editor applies the policy before inserting any HTML or injecting any tag, so the policy covers all of them. Call this
+     * method right after creating the editor because it throws once the editor's page has loaded.
+     *
+     * @param policy The policy's directives, written like the value of a `Content-Security-Policy` header.
+     */
+    fun setContentSecurityPolicy(policy: String) = contentSecurityPolicyInjector.setPolicy(policy)
 
     /**
      * Subscribes to a subset of states, ensuring that [editorStatusesFlow] triggers only when at least one of the specified
@@ -290,6 +302,9 @@ class RichHtmlEditorWebView @JvmOverloads constructor(
      * this method inside [WebViewClient.onPageFinished] of your [WebViewClient] so the editor can setup itself correctly.
      */
     fun notifyPageHasLoaded() {
+        // Injects the policy before everything else because a meta CSP only covers what the document loads after it.
+        // Otherwise, the HTML inserted by the htmlSetter could load what the policy forbids.
+        contentSecurityPolicyInjector.notifyPageHasLoaded(this)
         documentInitializer.setupDocument(this)
 
         stateSubscriber.notifyDomLoaded()

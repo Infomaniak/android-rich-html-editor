@@ -201,6 +201,16 @@ editor.executeJsMethodWhenEditorIsSetup(JsExecutableMethod("setBackground", "#00
 To safely use your own WebViewClient instance with the editor, you have to call the
 RichHtmlEditorWebView's `notifyPageHasLoaded()` inside your custom WebViewClient's `onPageFinished()` callback.
 
+### Restrict what the editor can load
+
+To restrict what the editor's content can load, set a Content Security Policy right after creating the editor. The editor
+applies it before inserting any HTML, so the policy also covers the HTML given to `setHtml()`.
+
+```kt
+// Blocks every stylesheet loaded from a URL, even one @imported by the editor's content
+editor.setContentSecurityPolicy("style-src 'unsafe-inline'")
+```
+
 ### Activate/Deactivate spellcheck
 
 Spellcheck is activated by default but if you don't want to have any spellcheck done on the editor content,

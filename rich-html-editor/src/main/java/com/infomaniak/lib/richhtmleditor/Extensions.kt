@@ -71,6 +71,19 @@ internal fun WebView.injectCss(css: String, id: String? = null) {
     evaluateJavascript(code, null)
 }
 
+internal fun WebView.injectContentSecurityPolicy(policy: String) {
+    val escapedStringLiteralPolicy = looselyEscapeAsStringLiteralForJs(policy)
+    val addPolicyJs = """
+        var meta = document.createElement('meta');
+        meta.httpEquiv = 'Content-Security-Policy';
+        meta.content = $escapedStringLiteralPolicy;
+
+        document.head.prepend(meta);
+        """.trimIndent()
+
+    evaluateJavascript(addPolicyJs, null)
+}
+
 /**
  * @param escapedId The id for which we will remove previous instances of the element. This needs to be correctly escaped beforehand
  */
